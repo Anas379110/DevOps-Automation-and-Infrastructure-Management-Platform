@@ -1,7 +1,7 @@
 # DevOps Automation & Infrastructure Management Platform
 **DevOps Automation & Infrastructure Management** · Category: Software Engineering
 
-> Private client work — the source code is not public.
+> The source code is not published in this repository.
 
 ## Project Overview
 An IaC platform using Terraform + Ansible for automated cloud provisioning.
