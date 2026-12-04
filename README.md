@@ -14,7 +14,7 @@ A service that takes a declarative description of your infrastructure, shows wha
 - **Export:** `GET /inventory` renders an Ansible-readable INI inventory. `GET /metrics` serves Prometheus-format text. `GET /history` lists past applies and pipeline runs. A dashboard at `/` drives all of it.
 
 ## Measured
-- 12 automated tests cover ordering, cycle detection, plan diffs, idempotent apply, version bumps, dependency skipping, drift against a real local HTTP server (up, then shut down), pipeline rollback, rejection of shell-like actions, and the inventory, metrics and dashboard endpoints.
+- 13 automated tests cover ordering, cycle detection, plan diffs, idempotent apply, version bumps, dependency skipping, drift against a real local HTTP server (up, then shut down), pipeline rollback, rejection of shell-like actions, __ORIGIN__ substitution, and the inventory, metrics and dashboard endpoints.
 - GitHub Actions runs the tests, then builds the Docker image with Compose and drives plan, apply, drift and inventory against the running container.
 
 ## Limits

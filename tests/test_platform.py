@@ -126,3 +126,14 @@ def test_inventory_and_metrics_and_dashboard():
 def test_dashboard_default_check_targets_its_own_origin():
     html = client.get("/").text
     assert "__ORIGIN__" not in html and "http://testserver/health" in html
+
+
+def test_origin_placeholder_substituted():
+    """__ORIGIN__ in a check target is replaced with the request origin in plan and apply."""
+    spec = {"resources": [{"name": "api2", "kind": "service", "check": {"type": "http", "target": "__ORIGIN__/health"}}]}
+    assert client.post("/plan", json=spec).status_code == 200
+    r = client.post("/apply", json=spec)
+    assert r.status_code == 200
+    st = client.get("/state").json()["resources"]
+    tgt = [x for x in st if x["name"] == "api2"][0]["check"]["target"]
+    assert "__ORIGIN__" not in tgt and tgt.endswith("/health")

@@ -23,13 +23,25 @@ def _desired(spec: dict) -> list[dict]:
         raise HTTPException(422, str(e))
 
 
+def _substitute_origin(spec: dict, request: Request) -> dict:
+    """Replace the __ORIGIN__ placeholder in check targets with this server's origin."""
+    scheme = request.headers.get("x-forwarded-proto", request.url.scheme)
+    origin = f"{scheme}://{request.url.netloc}"
+    for r in spec.get("resources", []):
+        c = r.get("check")
+        if isinstance(c, dict) and isinstance(c.get("target"), str):
+            c["target"] = c["target"].replace("__ORIGIN__", origin)
+    return spec
+
+
 @app.get("/health")
 def health():
     return {"status": "ok", "uptime_s": round(time.time() - STARTED, 1)}
 
 
 @app.post("/plan")
-def make_plan(spec: dict):
+def make_plan(spec: dict, request: Request):
+    spec = _substitute_origin(spec, request)
     COUNTERS["plans"] += 1
     actions = planner.plan(_desired(spec), store.current())
     summary = {a: sum(1 for x in actions if x["action"] == a) for a in ("create", "update", "delete", "noop")}
@@ -37,8 +49,9 @@ def make_plan(spec: dict):
 
 
 @app.post("/apply")
-def apply(spec: dict):
+def apply(spec: dict, request: Request):
     """Apply the plan in dependency order. A resource whose dependency failed its check is skipped."""
+    spec = _substitute_origin(spec, request)
     desired = _desired(spec)
     with apply_lock:
         actions = planner.plan(desired, store.current())
