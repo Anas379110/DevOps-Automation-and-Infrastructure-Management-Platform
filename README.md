@@ -1,6 +1,8 @@
 # DevOps Automation & Infrastructure Management Platform
 Category: Software Engineering
 
+Live: https://devops-automation-and-infrastructure.onrender.com/
+
 A service that takes a declarative description of your infrastructure, shows what would change, applies it in dependency order, checks health, reports drift, and runs deployment pipelines with automatic rollback.
 
 ## What it does
