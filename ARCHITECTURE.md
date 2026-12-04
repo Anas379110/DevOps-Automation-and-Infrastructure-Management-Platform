@@ -1,23 +1,11 @@
-# 🏗️ المعمارية — منصة أتمتة DevOps وإدارة البنية التحتية
+# Architecture
 
-## نظرة عامة على المعمارية
-تزويد بيئة سحابية كاملة في أقل من 10 دقائق. المعمارية مبنية بشكل يضمن قابلية التوسع (Scalability) والصيانة (Maintainability) على المدى الطويل.
+## Components
+- `app/planner.py`: validates a spec, orders resources with Kahn's algorithm (cycle detection), diffs desired against recorded state, renders the Ansible inventory.
+- `app/checks.py`: HTTP and TCP probes with timeouts.
+- `app/pipeline.py`: runs stages from a fixed set of built-in actions, then rollback stages on failure.
+- `app/store.py`: SQLite tables for resources (with version) and history, guarded by a lock.
+- `app/main.py`: FastAPI routes, metrics and the dashboard. Applies are serialized by a lock.
 
-## المكوّنات الرئيسية
-- **طبقة الاستقبال (API Gateway):** نقطة دخول موحّدة لكل الطلبات، تتولى التوجيه، تحديد المعدل (Rate Limiting)، والمصادقة الأولية.
-- **طبقة الخدمات (Services):** خدمات مستقلة، كل واحدة مسؤولة عن نطاق عمل محدد ولها منطقها ومخطط بياناتها الخاص.
-- **طبقة الاتصال غير المتزامن:** طابور رسائل داخلي لتمرير الأحداث بين الخدمات دون اقتران مباشر (Loose Coupling).
-- **طبقة البيانات:** قاعدة بيانات مخصصة لكل خدمة أو مجموعة خدمات مترابطة، مع طبقة تخزين مؤقت أمامها لتقليل الحمل.
-- **طبقة المراقبة:** تجميع السجلات (Logs) والمقاييس (Metrics) من كل خدمة في مكان مركزي لتتبع الأداء والأعطال.
-
-## تدفّق البيانات (Data Flow)
-الطلب يدخل عبر API Gateway → يُوجَّه إلى الخدمة المعنية → الخدمة تعالج المنطق وتتفاعل مع قاعدة بياناتها → أي حدث ناتج يُنشر على طابور الرسائل لتستهلكه الخدمات المهتمة بشكل غير متزامن.
-
-## قابلية التوسّع (Scalability)
-النظام مصمم للتوسّع الأفقي (Horizontal Scaling) — يمكن تشغيل عدة نسخ من كل مكوّن خلف موازن حمولة (Load Balancer) دون تغيير في منطق العمل، وتمت مراعاة ذلك منذ مرحلة التصميم الأولى بدل تركه لمرحلة لاحقة.
-
-## المرونة تجاه الأعطال (Resilience)
-تم اعتماد مبدأ الفشل الآمن (Fail Gracefully): مهلات زمنية (Timeouts) محددة لكل استدعاء خارجي، إعادة محاولة (Retry) محدودة مع تأخير تصاعدي (Exponential Backoff)، وحدود قاطعة (Circuit Breaker) لمنع انهيار متسلسل بين الخدمات المترابطة.
-
----
-*جزء من [توثيق المشروع الكامل](./PROJECT.md)*
+## Data flow
+Spec in, `validate`, `plan` against `store.current()`, apply loop in order (put or delete, run check, skip dependents of failures), record history, return per-resource results.

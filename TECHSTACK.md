@@ -1,10 +1,7 @@
-# 🛠️ Technologies Used — DevOps Automation & Infrastructure Management Platform
+# Technologies Used
 
-- Terraform
-- Ansible
-- Jenkins
-- Docker
-- Kubernetes
-- AWS
-- Prometheus
-- Grafana
+- Python 3.12
+- FastAPI, Uvicorn
+- SQLite
+- Docker, Docker Compose
+- GitHub Actions

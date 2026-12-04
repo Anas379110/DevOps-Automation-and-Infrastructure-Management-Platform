@@ -1,0 +1,23 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements-dev.txt && python -m pytest -q
+      - run: docker compose up -d --build
+      - name: smoke test
+        run: |
+          for i in $(seq 1 30); do curl -fsS http://localhost:8080/health >/dev/null && break; sleep 2; done
+          SPEC='{"resources":[{"name":"db","kind":"database"},{"name":"api","kind":"service","depends_on":["db"],"check":{"type":"http","target":"http://127.0.0.1:8080/health"}}]}'
+          curl -fsS -X POST localhost:8080/plan -H 'content-type: application/json' -d "$SPEC" | grep -q '"create": *2'
+          curl -fsS -X POST localhost:8080/apply -H 'content-type: application/json' -d "$SPEC" | grep -q '"applied"'
+          curl -fsS localhost:8080/drift | grep -q '"drifted":\[\]'
+          curl -fsS localhost:8080/inventory | grep -q 'services'
+      - run: docker compose down
